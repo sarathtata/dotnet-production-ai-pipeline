@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiPipeline.Api/AiPipeline.Api.csproj" />
+    <Project Path="src/AiPipeline.Core/AiPipeline.Core.csproj" />
+    <Project Path="src/AiPipeline.Infrastructure/AiPipeline.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiPipeline.Tests/AiPipeline.Tests.csproj" />
+  </Folder>
+</Solution>

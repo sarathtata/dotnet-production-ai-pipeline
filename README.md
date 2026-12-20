@@ -151,11 +151,11 @@ POSTGRES_CONNECTION_STRING
 
 ## Article index
 
-Article links are placeholders and will be added when each part is published.
+Part 1 is published; the remaining articles are planned.
 
 | Part | Topic | Status | Article |
 | --- | --- | --- | --- |
-| 1 | Baseline API and mock model client | In progress | [Placeholder](#article-link-placeholder) |
+| 1 | Baseline API and mock model client | Published | [Read article](https://www.linkedin.com/pulse/from-python-prototype-enterprise-net-building-production-sarath-tata-7fese) |
 | 2 | Input guardrails | Planned | [Placeholder](#article-link-placeholder) |
 | 3 | Cache | Planned | [Placeholder](#article-link-placeholder) |
 | 4 | Retrieval-augmented generation (RAG) | Planned | [Placeholder](#article-link-placeholder) |

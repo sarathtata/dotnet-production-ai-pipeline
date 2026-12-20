@@ -151,7 +151,7 @@ POSTGRES_CONNECTION_STRING
 
 ## Article index
 
-Part 1 is published; the remaining articles are planned.
+Part 1 is published. Part 2 input guardrails are implemented locally; the article is pending. Parts 3-7 are planned.
 
 | Part | Topic | Status | Article |
 | --- | --- | --- | --- |

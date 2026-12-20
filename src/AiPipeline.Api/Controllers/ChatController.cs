@@ -7,7 +7,9 @@ namespace AiPipeline.Api.Controllers;
 
 [ApiController]
 [Route("api/chat")]
-public sealed class ChatController(IChatModelClient chatModelClient) : ControllerBase
+public sealed class ChatController(
+    IChatModelClient chatModelClient,
+    IInputGuardrail inputGuardrail) : ControllerBase
 {
     [HttpPost]
     [ProducesResponseType<ChatResponse>(StatusCodes.Status200OK)]
@@ -26,7 +28,19 @@ public sealed class ChatController(IChatModelClient chatModelClient) : Controlle
             });
         }
 
-        var response = await chatModelClient.GetResponseAsync(request.Question, cancellationToken);
+        var guardrailDecision = inputGuardrail.Evaluate(request.Question);
+        if (!guardrailDecision.Allowed)
+        {
+            return BadRequest(new
+            {
+                error = "input_blocked",
+                violations = guardrailDecision.Violations
+            });
+        }
+
+        var response = await chatModelClient.GetResponseAsync(
+            guardrailDecision.SanitizedQuestion,
+            cancellationToken);
         return Ok(response);
     }
 }

@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AiPipeline.Core\AiPipeline.Core.csproj" />
     <ProjectReference Include="..\..\src\AiPipeline.Infrastructure\AiPipeline.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\AiPipeline.Api\AiPipeline.Api.csproj" />
   </ItemGroup>
 
 </Project>

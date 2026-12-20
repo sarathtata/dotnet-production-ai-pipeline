@@ -1,8 +1,12 @@
+using AiPipeline.Core.Abstractions;
+using AiPipeline.Infrastructure.Chat;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<IChatModelClient, MockChatModelClient>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 

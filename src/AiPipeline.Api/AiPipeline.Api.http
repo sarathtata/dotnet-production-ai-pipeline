@@ -1,6 +1,24 @@
 @AiPipeline.Api_HostAddress = http://localhost:5165
 
-GET {{AiPipeline.Api_HostAddress}}/weatherforecast/
+GET {{AiPipeline.Api_HostAddress}}/health
 Accept: application/json
+
+###
+
+POST {{AiPipeline.Api_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "question": "What is in the profile?"
+}
+
+###
+
+POST {{AiPipeline.Api_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "question": "   "
+}
 
 ###

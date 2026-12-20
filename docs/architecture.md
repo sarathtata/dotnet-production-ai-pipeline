@@ -1,61 +1,60 @@
 # Architecture
 
-## Intended seven-layer flow
+## Current request flow and planned layers
 
-The planned request path is:
+The current request path is:
 
 ```text
-HTTP request
+User
     ↓
-1. Input guardrails
+Empty-question validation
+    ├── empty → 400 Bad Request
+    └── non-empty
     ↓
-2. Cache
+Deterministic input guardrail
+    ├── blocked prompt injection → 400 input_blocked
+    └── allowed → sanitized question
     ↓
-3. RAG
+Mock model client
     ↓
-4. Model gateway
-    ↓
-5. Output validation
-    ↓
-6. Observability
-    ↓
-7. Evals (offline and release-time quality checks)
+Structured response
 ```
 
-Observability is intended to collect signals across the request path, and evals are intended to assess quality outside the individual request path. This is a roadmap, not a claim that the full pipeline is implemented.
+Cache, RAG, real model-gateway integration, output validation, and observability are planned and are not in the current request path. Evals are planned offline and at release time, not as part of an individual request. This is a roadmap, not a claim that the full pipeline is implemented.
 
-## Part 1 implementation
+## Baseline API
 
-Part 1 provides an ASP.NET Core controller API:
+The ASP.NET Core controller API:
 
 1. `GET /health` returns a simple healthy status.
 2. `POST /api/chat` rejects an empty or whitespace-only question with `400 Bad Request`.
-3. Valid requests call the `IChatModelClient` abstraction.
-4. The registered `MockChatModelClient` returns a deterministic synthetic answer, citation, confidence, cache flag, model name, and generated request ID.
+3. Non-empty questions pass through the deterministic input guardrail.
+4. Allowed, sanitized questions call the `IChatModelClient` abstraction.
+5. The registered `MockChatModelClient` returns a deterministic synthetic answer, citation, confidence, cache flag, model name, and generated request ID.
 
-The response contract is `ChatResponse`; the request contract is `ChatRequest`. No real model, cache, retrieval store, telemetry pipeline, output moderation, or evaluation system is connected in Part 1.
+The response contract is `ChatResponse`; the request contract is `ChatRequest`. The model gateway is mock-only: no real model, cache, retrieval store, telemetry pipeline, output validation, or evaluation system is connected.
 
 ## Part 2 implementation
 
-Part 2 adds a deterministic input guardrail before the model-client call:
+Part 2 implements a deterministic input guardrail before the model-client call:
 
 1. Whitespace is normalized for checks and allowed questions receive a clean, normalized sanitized value.
 2. Known prompt-injection phrases are blocked case-insensitively.
 3. Email addresses, US phone numbers, SSN-like numbers, and card-like 13-19 digit sequences are masked before the model sees them.
 4. Blocked requests return a safe `input_blocked` JSON error and do not call the model.
 
-These are deterministic baseline guardrails, not complete protection or a claim of production safety.
+These deterministic guardrails are a baseline, not complete protection or a claim of production safety.
 
 ## Layer status
 
 | Layer | Status | Notes |
 | --- | --- | --- |
-| Input guardrails | Implemented (deterministic baseline) | Empty/whitespace validation plus known prompt-injection blocking and personal-data masking. |
+| Input guardrails | Implemented (deterministic) | Empty/whitespace validation plus known prompt-injection blocking and email/phone/SSN-like/card-like data masking. |
 | Cache | Planned | Responses are not cached; `cached` is always `false`. |
 | RAG | Planned | No document retrieval or embedding/search flow exists yet. The sample profile is synthetic reference material only. |
-| Model gateway | Implemented (mock only) | Core interface and infrastructure mock exist; no external model provider is used. |
+| Model gateway | Implemented (mock only) | Core interface and infrastructure mock exist; no real model integration is connected. |
 | Output validation | Planned | The API returns the mock response contract without additional output checks. |
 | Observability | Planned | No tracing, metrics, or AI-specific telemetry is included. |
 | Evals | Planned | No evaluation harness or quality dataset is included. |
 
-All sample documents and responses are synthetic. The current implementation is a POC baseline with deterministic guardrails, not a production service for real users or data.
+All sample documents and responses are synthetic. The current implementation is a POC baseline with deterministic guardrails, not a production service for real users or data; deterministic guardrails are not complete protection.

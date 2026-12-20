@@ -4,7 +4,7 @@ using AiPipeline.Infrastructure.Chat;
 
 namespace AiPipeline.Tests;
 
-public sealed class ChatTests
+public sealed class MockChatModelClientTests
 {
     [Fact]
     public async Task MockChatModelClient_ReturnsStructuredSyntheticResponse()

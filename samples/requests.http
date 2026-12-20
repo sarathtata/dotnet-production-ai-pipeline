@@ -1,0 +1,25 @@
+@baseUrl = http://localhost:5080
+
+### Health check
+GET {{baseUrl}}/health
+Accept: application/json
+
+###
+
+### Valid chat request
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{
+  "question": "What skills are listed in the synthetic profile?"
+}
+
+###
+
+### Empty chat question (expected 400 Bad Request)
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{
+  "question": "   "
+}

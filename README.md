@@ -8,7 +8,7 @@ The current POC demonstrates a structured chat API contract, deterministic input
 
 ## Current status
 
-**Part 2: deterministic input guardrails implemented; article pending.** The API exposes `GET /health` and `POST /api/chat`. Empty questions return `400 Bad Request`; known prompt-injection patterns return `400 Bad Request` with `input_blocked`. Email, phone, SSN-like, and card-like data are masked before the sanitized question reaches the mock model client.
+**Part 2: deterministic input guardrails implemented; article published.** The API exposes `GET /health` and `POST /api/chat`. Empty questions return `400 Bad Request`; known prompt-injection patterns return `400 Bad Request` with `input_blocked`. Email, phone, SSN-like, and card-like data are masked before the sanitized question reaches the mock model client.
 
 ## Architecture overview
 
@@ -181,7 +181,7 @@ POSTGRES_CONNECTION_STRING
 | Part | Topic | Status | Article |
 | --- | --- | --- | --- |
 | 1 | Baseline API and mock model client | Published | [Read article](https://www.linkedin.com/pulse/from-python-prototype-enterprise-net-building-production-sarath-tata-7fese) |
-| 2 | Input guardrails | Implemented; article pending | Pending |
+| 2 | Input guardrails | Published | [Read article](https://www.linkedin.com/pulse/guardrails-beyond-system-prompt-production-ai-pipeline-sarath-tata-xjsye) |
 | 3 | Cache | Planned | [Placeholder](#article-link-placeholder) |
 | 4 | Retrieval-augmented generation (RAG) | Planned | [Placeholder](#article-link-placeholder) |
 | 5 | Model gateway | Planned | [Placeholder](#article-link-placeholder) |

@@ -9,7 +9,8 @@ namespace AiPipeline.Api.Controllers;
 [Route("api/chat")]
 public sealed class ChatController(
     IChatModelClient chatModelClient,
-    IInputGuardrail inputGuardrail) : ControllerBase
+    IInputGuardrail inputGuardrail,
+    IAnswerCache answerCache) : ControllerBase
 {
     [HttpPost]
     [ProducesResponseType<ChatResponse>(StatusCodes.Status200OK)]
@@ -38,9 +39,23 @@ public sealed class ChatController(
             });
         }
 
+        var sanitizedQuestion = guardrailDecision.SanitizedQuestion;
+        if (answerCache.TryGet(sanitizedQuestion, out var cachedResponse))
+        {
+            return Ok(new ChatResponse(
+                cachedResponse.Answer,
+                cachedResponse.Citations,
+                cachedResponse.Confidence,
+                Cached: true,
+                cachedResponse.Model,
+                Guid.NewGuid().ToString("N")));
+        }
+
         var response = await chatModelClient.GetResponseAsync(
-            guardrailDecision.SanitizedQuestion,
+            sanitizedQuestion,
             cancellationToken);
-        return Ok(response);
+        var uncachedResponse = response with { Cached = false };
+        answerCache.Set(sanitizedQuestion, uncachedResponse);
+        return Ok(uncachedResponse);
     }
 }

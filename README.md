@@ -4,20 +4,20 @@ This repository is a production-style AI pipeline proof of concept (POC) built w
 
 ## What this proves — and what it does not
 
-The current POC demonstrates a structured chat API contract, deterministic input guardrails, prompt-injection blocking, and PII masking before a replaceable mock model client. It uses synthetic data only. It does not prove production readiness, connect to a real AI model or data store, or provide production handling of real users or their data.
+The current POC demonstrates a structured chat API contract, deterministic input guardrails, prompt-injection blocking, PII masking before a replaceable mock model client, and exact in-memory answer caching. It uses synthetic data only. It does not prove production readiness, connect to a real AI model or data store, or provide production handling of real users or their data.
 
 ## Current status
 
-**Part 2: deterministic input guardrails implemented; article published.** The API exposes `GET /health` and `POST /api/chat`. Empty questions return `400 Bad Request`; known prompt-injection patterns return `400 Bad Request` with `input_blocked`. Email, phone, SSN-like, and card-like data are masked before the sanitized question reaches the mock model client.
+**Part 3: exact in-memory answer cache implemented; article pending.** The API exposes `GET /health`, `POST /api/chat`, and `GET /api/cache/stats`. Chat requests are validated, checked by the input guardrail, then looked up by sanitized question; cache misses call the mock model and store the response. Empty questions return `400 Bad Request`, and blocked prompt-injection requests return `400 Bad Request` with `input_blocked`.
 
 ## Architecture overview
 
-The intended pipeline has seven layers. The current implementation includes deterministic input guardrails and a mock-only model gateway; the remaining capabilities are planned.
+The intended pipeline has seven layers. The current implementation includes deterministic input guardrails, an exact in-memory answer cache, and a mock-only model gateway; semantic caching and the remaining capabilities are planned.
 
 | Layer | Status | Current scope |
 | --- | --- | --- |
 | Input guardrails | Implemented (deterministic) | Empty-question validation, known prompt-injection blocking, and email/phone/SSN-like/card-like data masking. |
-| Cache | Planned | No cache is implemented. |
+| Cache | Implemented (exact in-memory) | Keys are SHA-256 hashes of normalized sanitized questions; semantic caching is planned after embeddings/RAG. |
 | RAG | Planned | No retrieval or vector search is implemented. |
 | Model gateway | Implemented (mock only) | `IChatModelClient` and `MockChatModelClient`; no real model integration. |
 | Output validation | Planned | No output safety or schema validation beyond the response contract. |
@@ -129,33 +129,40 @@ You can also run the requests in [samples/requests.http](samples/requests.http).
 ├── src/
 │   ├── AiPipeline.Api/
 │   │   ├── Controllers/
+│   │   │   ├── CacheController.cs
 │   │   │   ├── ChatController.cs
 │   │   │   └── HealthController.cs
 │   │   └── Program.cs
 │   ├── AiPipeline.Core/
 │   │   ├── Abstractions/
+│   │   │   ├── IAnswerCache.cs
 │   │   │   ├── IChatModelClient.cs
 │   │   │   └── IInputGuardrail.cs
 │   │   ├── Contracts/
+│   │   │   ├── CacheStats.cs
 │   │   │   ├── ChatRequest.cs
 │   │   │   ├── ChatResponse.cs
 │   │   │   └── GuardrailDecision.cs
 │   │   └── Validation/
 │   │       └── ChatRequestValidator.cs
 │   └── AiPipeline.Infrastructure/
+│       ├── Caching/
+│       │   └── InMemoryAnswerCache.cs
 │       ├── Chat/
 │       │   └── MockChatModelClient.cs
 │       └── Guardrails/
 │           └── DeterministicInputGuardrail.cs
 └── tests/
     └── AiPipeline.Tests/
+        ├── ChatControllerCacheTests.cs
         ├── DeterministicInputGuardrailTests.cs
+        ├── InMemoryAnswerCacheTests.cs
         └── MockChatModelClientTests.cs
 ```
 
 ## Configuration
 
-The `.env.example` file lists environment variable names for possible future integrations. Values are intentionally blank; the Part 2 mock API does not require configuration.
+The `.env.example` file lists environment variable names for possible future integrations. Values are intentionally blank; the current mock API does not require configuration.
 
 ```text
 AZURE_OPENAI_ENDPOINT
@@ -174,6 +181,7 @@ POSTGRES_CONNECTION_STRING
 - Use synthetic documents only in this POC.
 - Do not add secrets or credentials to the repository.
 - Keep local secrets outside Git; `.env` and common local secret files are ignored.
+- Cache keys are SHA-256 hashes of normalized sanitized questions; blocked requests and raw PII questions are not cached.
 - Configure budget alerts before using Azure resources.
 
 ## Article index
@@ -182,7 +190,7 @@ POSTGRES_CONNECTION_STRING
 | --- | --- | --- | --- |
 | 1 | Baseline API and mock model client | Published | [Read article](https://www.linkedin.com/pulse/from-python-prototype-enterprise-net-building-production-sarath-tata-7fese) |
 | 2 | Input guardrails | Published | [Read article](https://www.linkedin.com/pulse/guardrails-beyond-system-prompt-production-ai-pipeline-sarath-tata-xjsye) |
-| 3 | Cache | Planned | [Placeholder](#article-link-placeholder) |
+| 3 | Cache | Implemented; article pending | Pending |
 | 4 | Retrieval-augmented generation (RAG) | Planned | [Placeholder](#article-link-placeholder) |
 | 5 | Model gateway | Planned | [Placeholder](#article-link-placeholder) |
 | 6 | Output validation and observability | Planned | [Placeholder](#article-link-placeholder) |

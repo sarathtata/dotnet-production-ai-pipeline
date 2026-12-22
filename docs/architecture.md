@@ -13,14 +13,20 @@ Empty-question validation
     ↓
 Deterministic input guardrail
     ├── blocked prompt injection → 400 input_blocked
-    └── allowed → sanitized question
+    └── allowed → sanitized question (including PII masking)
     ↓
-Mock model client
+Exact in-memory cache lookup (SHA-256 of normalized sanitized question)
+    ├── hit → cached answer, citations, confidence, and model; new request ID
+    └── miss
+        ↓
+    Mock model client
+        ↓
+    Store response in cache
     ↓
 Structured response
 ```
 
-Cache, RAG, real model-gateway integration, output validation, and observability are planned and are not in the current request path. Evals are planned offline and at release time, not as part of an individual request. This is a roadmap, not a claim that the full pipeline is implemented.
+The exact in-memory cache is part of the current request path. Semantic caching is planned after embeddings/RAG, along with RAG, real model-gateway integration, output validation, and observability. Evals are planned offline and at release time, not as part of an individual request. This is a roadmap, not a claim that the full pipeline is implemented.
 
 ## Baseline API
 
@@ -28,11 +34,13 @@ The ASP.NET Core controller API:
 
 1. `GET /health` returns a simple healthy status.
 2. `POST /api/chat` rejects an empty or whitespace-only question with `400 Bad Request`.
-3. Non-empty questions pass through the deterministic input guardrail.
-4. Allowed, sanitized questions call the `IChatModelClient` abstraction.
-5. The registered `MockChatModelClient` returns a deterministic synthetic answer, citation, confidence, cache flag, model name, and generated request ID.
+3. Non-empty questions pass through the deterministic input guardrail; blocked requests return `400 input_blocked` before any cache access.
+4. Allowed questions are sanitized, then looked up in the exact in-memory answer cache.
+5. Cache hits return the cached answer, citations, confidence, and model with `cached: true` and a new request ID.
+6. Cache misses call the `IChatModelClient` abstraction; the registered `MockChatModelClient` returns a synthetic response, which is stored and returned with `cached: false`.
+7. `GET /api/cache/stats` returns cache hits, misses, entries, and hit rate.
 
-The response contract is `ChatResponse`; the request contract is `ChatRequest`. The model gateway is mock-only: no real model, cache, retrieval store, telemetry pipeline, output validation, or evaluation system is connected.
+The response contract is `ChatResponse`; the request contract is `ChatRequest`. The model gateway is mock-only: no real model, retrieval store, telemetry pipeline, output validation, or evaluation system is connected.
 
 ## Part 2 implementation
 
@@ -45,12 +53,22 @@ Part 2 implements a deterministic input guardrail before the model-client call:
 
 These deterministic guardrails are a baseline, not complete protection or a claim of production safety.
 
+## Part 3 implementation
+
+Part 3 adds an exact in-memory answer cache with a ten-minute default TTL. Cache keys are SHA-256 hashes of trimmed, whitespace-collapsed, lower-invariant sanitized questions; raw question text is not used as the key. Cache lookup occurs only after validation and guardrail evaluation, so blocked questions never read or write the cache, and PII is masked before cache lookup. Expired entries are removed on lookup or stats inspection. The cache is process-local and is not a distributed or semantic cache; semantic caching is planned after embeddings/RAG.
+
+`GET /api/cache/stats` reports `hits`, `misses`, `entries`, and `hitRate`, where `hitRate` is zero until there has been a lookup.
+
+## Security notes
+
+Only the SHA-256 hash of a normalized sanitized question is used as the cache dictionary key. Blocked requests never access the cache, and raw PII is masked before lookup or storage, so raw PII values are not cached.
+
 ## Layer status
 
 | Layer | Status | Notes |
 | --- | --- | --- |
 | Input guardrails | Implemented (deterministic) | Empty/whitespace validation plus known prompt-injection blocking and email/phone/SSN-like/card-like data masking. |
-| Cache | Planned | Responses are not cached; `cached` is always `false`. |
+| Cache | Implemented (exact in-memory) | Ten-minute default TTL; SHA-256 key from normalized sanitized question. Semantic cache is planned after embeddings/RAG. |
 | RAG | Planned | No document retrieval or embedding/search flow exists yet. The sample profile is synthetic reference material only. |
 | Model gateway | Implemented (mock only) | Core interface and infrastructure mock exist; no real model integration is connected. |
 | Output validation | Planned | The API returns the mock response contract without additional output checks. |

@@ -6,13 +6,29 @@ Accept: application/json
 
 ###
 
-### Normal chat request
+### First chat request (cache miss; response cached is false)
 POST {{baseUrl}}/api/chat
 Content-Type: application/json
 
 {
   "question": "What skills are listed in the synthetic profile?"
 }
+
+###
+
+### Repeat the same chat request (cache hit; response cached is true)
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{
+  "question": "What skills are listed in the synthetic profile?"
+}
+
+###
+
+### Cache statistics
+GET {{baseUrl}}/api/cache/stats
+Accept: application/json
 
 ###
 

@@ -8,7 +8,7 @@ The current POC demonstrates a structured chat API contract, deterministic input
 
 ## Current status
 
-**Part 3: exact in-memory answer cache implemented; article pending.** The API exposes `GET /health`, `POST /api/chat`, and `GET /api/cache/stats`. Chat requests are validated, checked by the input guardrail, then looked up by sanitized question; cache misses call the mock model and store the response. Empty questions return `400 Bad Request`, and blocked prompt-injection requests return `400 Bad Request` with `input_blocked`.
+**Part 3: exact in-memory answer cache implemented; article published.** The API exposes `GET /health`, `POST /api/chat`, and `GET /api/cache/stats`. Chat requests are validated, checked by the input guardrail, then looked up by sanitized question; cache misses call the mock model and store the response. Empty questions return `400 Bad Request`, and blocked prompt-injection requests return `400 Bad Request` with `input_blocked`.
 
 ## Architecture overview
 
@@ -190,7 +190,7 @@ POSTGRES_CONNECTION_STRING
 | --- | --- | --- | --- |
 | 1 | Baseline API and mock model client | Published | [Read article](https://www.linkedin.com/pulse/from-python-prototype-enterprise-net-building-production-sarath-tata-7fese) |
 | 2 | Input guardrails | Published | [Read article](https://www.linkedin.com/pulse/guardrails-beyond-system-prompt-production-ai-pipeline-sarath-tata-xjsye) |
-| 3 | Cache | Implemented; article pending | Pending |
+| 3 | Cache | Published | [Read article](https://www.linkedin.com/pulse/stop-paying-same-answer-twice-building-production-ai-pipeline-tata-jz0se) |
 | 4 | Retrieval-augmented generation (RAG) | Planned | [Placeholder](#article-link-placeholder) |
 | 5 | Model gateway | Planned | [Placeholder](#article-link-placeholder) |
 | 6 | Output validation and observability | Planned | [Placeholder](#article-link-placeholder) |
